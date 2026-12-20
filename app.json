@@ -1,17 +1,24 @@
 {
   "expo": {
-    "name": "huddle",
-    "slug": "huddle",
+    "name": "Huddle",
+    "slug": "huddle-chat",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "scheme": "huddle",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0B14",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tajethomas.huddle",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "com.tajethomas.huddle",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#7C5CFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -19,7 +26,34 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "Huddle · real-time chat concept",
+      "themeColor": "#0B0B14"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-image",
+      [
+        "expo-splash-screen",
+        { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#0B0B14" }
+      ],
+      [
+        "expo-notifications",
+        { "color": "#7C5CFF" }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Huddle uses your photos so you can share them in chats.",
+          "cameraPermission": "Huddle uses the camera so you can snap and share photos in chats."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }

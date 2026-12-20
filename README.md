@@ -1,0 +1,74 @@
+# Huddle · real-time chat (concept app)
+
+A polished chat app for **Android, iPhone and web** from one React Native codebase.
+Concept project by **Taje Thomas**: the brand, contacts and replies are made up; the Live Lobby is genuinely real-time.
+
+| Chats | Conversation | Live between two devices |
+|---|---|---|
+| ![Chats](docs/screenshots/02-chats.png) | ![Chat](docs/screenshots/05-reply.png) | ![Live](docs/screenshots/07-live-tab2.png) |
+
+## Features
+- **Live messaging** with sending → sent → delivered → read ticks (blue when read)
+- **Typing indicators** in the list and the conversation, animated dots
+- **Read receipts** you can switch off in Settings
+- **Photo sharing** from the library or camera, full-screen viewer
+- **Notifications**: in-app banners while you use the app, system notifications when it's in the background (Android channel with vibration)
+- **Reactions** (long-press a message), copy text, delete for me
+- **Group chats**, pinned and muted chats, unread badges, "Active now" row, search across chats and messages
+- **Live Lobby**: a real-time room. Phones talk through the small WebSocket relay in `/server`; on the web preview two browser tabs talk directly (BroadcastChannel)
+- Works offline: everything is stored on the device (AsyncStorage)
+
+## Tech
+| Layer | Choice |
+|---|---|
+| App | React Native 0.88, Expo SDK 58, TypeScript (strict) |
+| Navigation | Expo Router (file-based: stack + tabs + modal) |
+| State | React context with a reducer-style store, persisted to AsyncStorage |
+| Real-time | Transport layer: `SimulatedNetwork` (demo contacts) and `LiveTransport` (WebSocket relay or BroadcastChannel) |
+| Native APIs | expo-notifications, expo-image-picker, expo-haptics, expo-clipboard, expo-image |
+| Server | Node.js + `ws` fan-out relay (`server/relay.js`, ~40 lines) |
+| Builds | EAS Build (`eas.json`: APK preview profile), static web export for Vercel |
+
+## Architecture
+```
+UI (Expo Router screens) ──► ChatProvider (store.tsx)
+                               │  send / typing / react / read
+                               ▼
+                 ┌─────────────┴──────────────┐
+        SimulatedNetwork               LiveTransport
+   (demo contacts: delivery,     (WebSocket relay on phones,
+    read, typing, replies)        BroadcastChannel on web)
+                               │
+                    NetEvents back into the store:
+           message · status · typing · presence · reaction
+```
+The screens never talk to a network directly, so swapping in Firebase, Supabase or a custom backend means writing one more transport.
+
+## Run it
+```bash
+npm install
+npx expo start          # scan the QR code with Expo Go (Android or iPhone)
+npx expo start --web    # browser
+```
+Live Lobby across phones:
+```bash
+cd server && npm install && npm start     # ws://<your-computer-ip>:8787
+```
+Then in the app: **Settings → Live Lobby →** enter `ws://<your-computer-ip>:8787` on each phone.
+
+## Build installable apps
+```bash
+npx eas-cli@latest build -p android --profile preview   # APK you can install directly
+npx eas-cli@latest build -p ios                          # needs an Apple Developer account
+```
+
+## Project layout
+```
+src/app/            screens (Expo Router)
+  (tabs)/           Chats, People, Settings
+  chat/[id].tsx     conversation
+  new.tsx           new chat / group (modal)
+src/components/     Avatar, MessageBubble, Ticks, TypingDots, Banner
+src/lib/            store, transports, notifications, seed data, theme
+server/relay.js     WebSocket relay for the Live Lobby
+```
