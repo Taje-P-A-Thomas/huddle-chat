@@ -1,0 +1,84 @@
+name: Expo Go
+
+# Publishes the app to your own Expo account so it opens in Expo Go on Android and iPhone.
+# Needs one repository secret, EXPO_TOKEN (an access token from expo.dev). Without it this does nothing.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+
+concurrency:
+  group: expo-go
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Check for the Expo token
+        id: token
+        working-directory: .
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "No EXPO_TOKEN secret yet, so nothing to publish." >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - if: steps.token.outputs.ready == 'true'
+        run: npm ci
+      # expo-updates is added here only, so the Android APK builds stay as they are.
+      - name: Add expo-updates for this run
+        if: steps.token.outputs.ready == 'true'
+        run: npx expo install expo-updates
+      - name: Link the project to your Expo account
+        if: steps.token.outputs.ready == 'true'
+        run: npx --yes eas-cli@latest init --non-interactive --force
+      - name: Point updates at Expo Go's SDK
+        if: steps.token.outputs.ready == 'true'
+        run: |
+          node -e '
+            const fs = require("fs");
+            const j = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            const id = j.expo.extra && j.expo.extra.eas && j.expo.extra.eas.projectId;
+            if (!id) { console.error("No EAS project id after eas init"); process.exit(1); }
+            j.expo.runtimeVersion = { policy: "sdkVersion" };
+            j.expo.updates = Object.assign({}, j.expo.updates, { url: "https://u.expo.dev/" + id });
+            fs.writeFileSync("app.json", JSON.stringify(j, null, 2));
+            fs.appendFileSync(process.env.GITHUB_ENV, "EAS_PROJECT_ID=" + id + "\n");
+          '
+      - name: Publish for Android and iPhone
+        if: steps.token.outputs.ready == 'true'
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          msg=$(printf '%s' "${COMMIT_MSG:-Manual publish}" | head -n 1)
+          {
+            echo "## Open in Expo Go"
+            echo
+            echo "Sign in to Expo Go with the same Expo account, then scan the code for your phone."
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          for p in android ios; do
+            npx --yes eas-cli@latest update --branch expo-go --platform "$p" --environment production \
+              --message "$msg" --non-interactive --json > "update-$p.json"
+            group=$(node -e 'const u=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); console.log((Array.isArray(u)?u[0]:u).group)' "update-$p.json")
+            qr="https://qr.expo.dev/eas-update?projectId=$EAS_PROJECT_ID&groupId=$group"
+            echo "- **$p**: [update page](https://expo.dev/projects/$EAS_PROJECT_ID/updates/$group) · [QR code]($qr)" >> "$GITHUB_STEP_SUMMARY"
+          done
