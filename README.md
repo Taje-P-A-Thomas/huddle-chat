@@ -8,6 +8,7 @@ Concept project by **Taje Thomas**: the brand, contacts and replies are made up;
 | ![Chats](docs/screenshots/02-chats.png) | ![Chat](docs/screenshots/05-reply.png) | ![Live](docs/screenshots/07-live-tab2.png) |
 
 ## Features
+- **Motion:** screens slide in, lists and cards ease in one after another, and buttons spring under your finger.
 - **Live messaging** with sending → sent → delivered → read ticks (blue when read)
 - **Typing indicators** in the list and the conversation, animated dots
 - **Read receipts** you can switch off in Settings

@@ -13,6 +13,7 @@ import { LIVE_CHAT_ID, ME } from '../../lib/seed';
 import { useChat } from '../../lib/store';
 import { colors, gradients } from '../../lib/theme';
 import type { Chat } from '../../lib/types';
+import { FadeIn } from '../../components/Motion';
 
 export default function ChatList() {
   const { chats, messages, people, profile, togglePin, liveMode } = useChat();
@@ -32,7 +33,7 @@ export default function ChatList() {
 
   const onlineNow = Object.values(people).filter((p) => p.online && p.id !== ME).slice(0, 8);
 
-  const renderRow = ({ item }: { item: { chat: Chat; last?: (typeof rows)[number]['last'] } }) => {
+  const renderRow = ({ item, index }: { index: number; item: { chat: Chat; last?: (typeof rows)[number]['last'] } }) => {
     const { chat, last } = item;
     const direct = !chat.isGroup ? people[chat.memberIds[0]] : undefined;
     const typing = chat.typing.length > 0;
@@ -40,36 +41,38 @@ export default function ChatList() {
     const preview = last ? (last.imageUri ? '📷 Photo' : last.text) : chat.isLive ? 'Open on two devices or tabs to chat live' : 'Say hi 👋';
     const lastSender = last && chat.isGroup && last.senderId !== ME ? `${people[last.senderId]?.name.split(' ')[0] ?? 'Guest'}: ` : '';
     return (
-      <Pressable onPress={() => router.push(`/chat/${chat.id}`)} onLongPress={() => togglePin(chat.id)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface }]}>
-        <Avatar name={chat.title} gradient={chat.gradient} size={56} online={direct ? !!direct.online : undefined} />
-        <View style={styles.rowBody}>
-          <View style={styles.rowTop}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, gap: 6 }}>
-              <Text style={styles.title} numberOfLines={1}>{chat.title}</Text>
-              {chat.isLive && <View style={[styles.livePill, liveMode === 'off' && { backgroundColor: colors.surface2 }]}><Text style={styles.liveText}>{liveMode === 'off' ? 'OFFLINE' : 'LIVE'}</Text></View>}
-              {chat.pinned && <Ionicons name="pin" size={13} color={colors.textMuted} />}
-              {chat.muted && <Ionicons name="volume-mute" size={13} color={colors.textMuted} />}
+      <FadeIn index={index}>
+        <Pressable onPress={() => router.push(`/chat/${chat.id}`)} onLongPress={() => togglePin(chat.id)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface }]}>
+          <Avatar name={chat.title} gradient={chat.gradient} size={56} online={direct ? !!direct.online : undefined} />
+          <View style={styles.rowBody}>
+            <View style={styles.rowTop}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, gap: 6 }}>
+                <Text style={styles.title} numberOfLines={1}>{chat.title}</Text>
+                {chat.isLive && <View style={[styles.livePill, liveMode === 'off' && { backgroundColor: colors.surface2 }]}><Text style={styles.liveText}>{liveMode === 'off' ? 'OFFLINE' : 'LIVE'}</Text></View>}
+                {chat.pinned && <Ionicons name="pin" size={13} color={colors.textMuted} />}
+                {chat.muted && <Ionicons name="volume-mute" size={13} color={colors.textMuted} />}
+              </View>
+              {last && <Text style={[styles.time, chat.unread > 0 && { color: colors.accent2 }]}>{listLabel(last.createdAt)}</Text>}
             </View>
-            {last && <Text style={[styles.time, chat.unread > 0 && { color: colors.accent2 }]}>{listLabel(last.createdAt)}</Text>}
+            <View style={styles.rowBottom}>
+              {typing ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
+                  <Text style={styles.typing}>{chat.isGroup ? `${typer} is typing` : 'typing'}</Text>
+                  <TypingDots color={colors.accent2} size={5} />
+                </View>
+              ) : (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1 }}>
+                  {last?.senderId === ME && <Ticks status={last.status} size={15} />}
+                  <Text style={styles.preview} numberOfLines={1}>{lastSender}{preview}</Text>
+                </View>
+              )}
+              {chat.unread > 0 && (
+                <View style={[styles.badge, chat.muted && { backgroundColor: colors.textMuted }]}><Text style={styles.badgeText}>{chat.unread}</Text></View>
+              )}
+            </View>
           </View>
-          <View style={styles.rowBottom}>
-            {typing ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
-                <Text style={styles.typing}>{chat.isGroup ? `${typer} is typing` : 'typing'}</Text>
-                <TypingDots color={colors.accent2} size={5} />
-              </View>
-            ) : (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1 }}>
-                {last?.senderId === ME && <Ticks status={last.status} size={15} />}
-                <Text style={styles.preview} numberOfLines={1}>{lastSender}{preview}</Text>
-              </View>
-            )}
-            {chat.unread > 0 && (
-              <View style={[styles.badge, chat.muted && { backgroundColor: colors.textMuted }]}><Text style={styles.badgeText}>{chat.unread}</Text></View>
-            )}
-          </View>
-        </View>
-      </Pressable>
+        </Pressable>
+      </FadeIn>
     );
   };
 
