@@ -30,7 +30,7 @@ export default function SettingsScreen() {
           <Avatar name={profile.name} gradient={profile.gradient} size={72} />
           <View style={{ flex: 1, marginLeft: 16 }}>
             <Text style={styles.name}>{profile.name}</Text>
-            <TextInput value={bio} onChangeText={setBio} onBlur={() => updateProfile({ bio })} style={styles.bio} placeholder="Add a status" placeholderTextColor={colors.textMuted} />
+            <TextInput accessibilityLabel="Your status" value={bio} onChangeText={setBio} onBlur={() => updateProfile({ bio })} style={styles.bio} placeholder="Add a status" placeholderTextColor={colors.textMuted} />
           </View>
         </View>
         <View style={styles.swatches}>
@@ -44,11 +44,11 @@ export default function SettingsScreen() {
         <Text style={styles.section}>Privacy & alerts</Text>
         <View style={styles.card}>
           <Row icon="notifications-outline" label="Message notifications" hint="Banners in the app, system alerts in the background">
-            <Switch value={settings.notifications} onValueChange={(v) => updateSettings({ notifications: v })} trackColor={{ true: colors.accent, false: colors.surface2 }} thumbColor="#fff" />
+            <Switch accessibilityLabel="Notifications" value={settings.notifications} onValueChange={(v) => updateSettings({ notifications: v })} trackColor={{ true: colors.accent, false: colors.surface2 }} thumbColor="#fff" />
           </Row>
           <View style={styles.sep} />
           <Row icon="checkmark-done-outline" label="Read receipts" hint="Others see blue ticks when you read">
-            <Switch value={settings.readReceipts} onValueChange={(v) => updateSettings({ readReceipts: v })} trackColor={{ true: colors.accent, false: colors.surface2 }} thumbColor="#fff" />
+            <Switch accessibilityLabel="Read receipts" value={settings.readReceipts} onValueChange={(v) => updateSettings({ readReceipts: v })} trackColor={{ true: colors.accent, false: colors.surface2 }} thumbColor="#fff" />
           </Row>
         </View>
 
@@ -59,7 +59,7 @@ export default function SettingsScreen() {
             <Text style={{ color: colors.text, fontWeight: '600' }}>{liveLabel}</Text>
           </View>
           <Text style={styles.hint}>Run the relay in /server, then enter its address (for example ws://192.168.1.20:8787) on each phone. On the web preview, leave it empty and open two tabs.</Text>
-          <TextInput value={url} onChangeText={setUrl} autoCapitalize="none" autoCorrect={false} placeholder="ws://your-computer:8787" placeholderTextColor={colors.textMuted} style={styles.input} />
+          <TextInput accessibilityLabel="Live server address" value={url} onChangeText={setUrl} autoCapitalize="none" autoCorrect={false} placeholder="ws://your-computer:8787" placeholderTextColor={colors.textMuted} style={styles.input} />
           <Pressable style={styles.btn} onPress={() => updateSettings({ liveServerUrl: url.trim() })}>
             <Text style={styles.btnText}>Save & reconnect</Text>
           </Pressable>

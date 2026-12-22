@@ -32,7 +32,7 @@ export default function Onboarding() {
               <Avatar name={name || 'You'} gradient={g} size={88} />
             </View>
             <Text style={styles.label}>Your name</Text>
-            <TextInput value={name} onChangeText={setName} placeholder="e.g. Alex Morgan" placeholderTextColor={colors.textMuted} style={styles.input} autoFocus maxLength={30} returnKeyType="done" onSubmitEditing={() => ok && go()} />
+            <TextInput accessibilityLabel="Your name" value={name} onChangeText={setName} placeholder="e.g. Alex Morgan" placeholderTextColor={colors.textMuted} style={styles.input} autoFocus maxLength={30} returnKeyType="done" onSubmitEditing={() => ok && go()} />
             <Text style={[styles.label, { marginTop: 18 }]}>Pick a colour</Text>
             <View style={styles.swatches}>
               {gradients.map((c, i) => (

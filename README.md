@@ -9,6 +9,7 @@ Concept project by **Taje Thomas**: the brand, contacts and replies are made up;
 
 ## Features
 - **Motion:** screens slide in, lists and cards ease in one after another, and buttons spring under your finger.
+- **Accessibility:** every text colour meets WCAG AA contrast, every input, switch and photo has a label a screen reader can read, tap targets are at least 32 points, and no text is smaller than 11 points. Checked with axe-core on every screen of the test flow.
 - **Live messaging** with sending → sent → delivered → read ticks (blue when read)
 - **Typing indicators** in the list and the conversation, animated dots
 - **Read receipts** you can switch off in Settings

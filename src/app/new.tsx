@@ -28,7 +28,7 @@ export default function NewChat() {
         <View style={{ width: 56 }} />
       </View>
       {picked.length > 1 && (
-        <TextInput value={title} onChangeText={setTitle} placeholder="Group name (optional)" placeholderTextColor={colors.textMuted} style={styles.input} />
+        <TextInput accessibilityLabel="Group name (optional)" value={title} onChangeText={setTitle} placeholder="Group name (optional)" placeholderTextColor={colors.textMuted} style={styles.input} />
       )}
       <FlatList
         data={seedPeople}

@@ -8,7 +8,7 @@ export default function Index() {
   if (!hydrated)
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
-        <ActivityIndicator color={colors.accent} />
+        <ActivityIndicator accessibilityLabel="Loading" color={colors.accent} />
       </View>
     );
   return <Redirect href={profile ? '/(tabs)' : '/onboarding'} />;

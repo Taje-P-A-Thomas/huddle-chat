@@ -178,6 +178,7 @@ export default function ChatScreen() {
             <Ionicons name="add" size={26} color={colors.text} />
           </Pressable>
           <TextInput
+            accessibilityLabel="Message"
             value={text}
             onChangeText={onChange}
             placeholder="Message"

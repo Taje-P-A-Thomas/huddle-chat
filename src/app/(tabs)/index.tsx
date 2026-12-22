@@ -91,7 +91,7 @@ export default function ChatList() {
       </View>
       <View style={styles.search}>
         <Ionicons name="search" size={18} color={colors.textMuted} />
-        <TextInput value={q} onChangeText={setQ} placeholder="Search chats and messages" placeholderTextColor={colors.textMuted} style={styles.searchInput} />
+        <TextInput accessibilityLabel="Search chats and messages" value={q} onChangeText={setQ} placeholder="Search chats and messages" placeholderTextColor={colors.textMuted} style={styles.searchInput} />
         {q ? <Pressable onPress={() => setQ('')}><Ionicons name="close-circle" size={18} color={colors.textMuted} /></Pressable> : null}
       </View>
       <FlatList
@@ -148,6 +148,6 @@ const styles = StyleSheet.create({
   badge: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, marginLeft: 8 },
   badgeText: { color: '#fff', fontSize: 12, fontWeight: '800' },
   livePill: { backgroundColor: 'rgba(52,211,153,0.18)', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6 },
-  liveText: { color: colors.success, fontSize: 10, fontWeight: '800', letterSpacing: 0.6 },
+  liveText: { color: colors.success, fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
   empty: { color: colors.textMuted, textAlign: 'center', marginTop: 40 },
 });
