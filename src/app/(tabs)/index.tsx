@@ -38,7 +38,7 @@ export default function ChatList() {
     const direct = !chat.isGroup ? people[chat.memberIds[0]] : undefined;
     const typing = chat.typing.length > 0;
     const typer = typing ? people[chat.typing[0]]?.name.split(' ')[0] : '';
-    const preview = last ? (last.imageUri ? '📷 Photo' : last.text) : chat.isLive ? 'Open on two devices or tabs to chat live' : 'Say hi 👋';
+    const preview = last ? (last.imageUri ? '📷 Photo' : last.text) : chat.isLive ? 'Open Huddle on another phone to chat live' : 'Say hi 👋';
     const lastSender = last && chat.isGroup && last.senderId !== ME ? `${people[last.senderId]?.name.split(' ')[0] ?? 'Guest'}: ` : '';
     return (
       <FadeIn index={index}>

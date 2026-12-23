@@ -79,7 +79,7 @@ export default function ChatScreen() {
   else if (direct) status = direct.online ? 'online' : lastSeenLabel(direct.lastSeen);
   else if (chat.isLive) {
     const online = chat.memberIds.filter((m) => people[m]?.online).length;
-    status = liveMode === 'off' ? 'not connected · see Settings' : `${online + 1} here now · ${liveMode === 'server' ? 'relay server' : 'browser tabs'}`;
+    status = liveMode === 'off' ? 'connecting…' : `${online + 1} here now · ${liveMode === 'server' ? 'your relay' : liveMode === 'cloud' ? 'live' : 'this browser only'}`;
   } else status = chat.memberIds.map((m) => people[m]?.name.split(' ')[0]).join(', ') + ', you';
 
   const onChange = (t: string) => {

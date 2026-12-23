@@ -20,7 +20,7 @@ export default function SettingsScreen() {
     Alert.alert('Reset Huddle?', 'This clears your profile and all chats on this device.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Reset', style: 'destructive', onPress: go }]);
   };
 
-  const liveLabel = liveMode === 'server' ? 'Connected to relay server' : liveMode === 'tabs' ? 'Live between browser tabs' : 'Not connected';
+  const liveLabel = liveMode === 'server' ? 'Connected to your relay server' : liveMode === 'cloud' ? 'Live on any phone or browser' : liveMode === 'tabs' ? 'Live between tabs (cloud relay unreachable)' : 'Not connected, retrying';
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
@@ -58,8 +58,8 @@ export default function SettingsScreen() {
             <View style={[styles.dot, { backgroundColor: liveMode === 'off' ? colors.textMuted : colors.success }]} />
             <Text style={{ color: colors.text, fontWeight: '600' }}>{liveLabel}</Text>
           </View>
-          <Text style={styles.hint}>Run the relay in /server, then enter its address (for example ws://192.168.1.20:8787) on each phone. On the web preview, leave it empty and open two tabs.</Text>
-          <TextInput accessibilityLabel="Live server address" value={url} onChangeText={setUrl} autoCapitalize="none" autoCorrect={false} placeholder="ws://your-computer:8787" placeholderTextColor={colors.textMuted} style={styles.input} />
+          <Text style={styles.hint}>The Live Lobby works out of the box: anyone who opens Huddle on a phone or in a browser joins the same room. Messages are text only and clear after two hours. Optional: run your own relay from /server and enter its address here (for example ws://192.168.1.20:8787).</Text>
+          <TextInput accessibilityLabel="Live server address" value={url} onChangeText={setUrl} autoCapitalize="none" autoCorrect={false} placeholder="Optional: ws://your-computer:8787" placeholderTextColor={colors.textMuted} style={styles.input} />
           <Pressable style={styles.btn} onPress={() => updateSettings({ liveServerUrl: url.trim() })}>
             <Text style={styles.btnText}>Save & reconnect</Text>
           </Pressable>

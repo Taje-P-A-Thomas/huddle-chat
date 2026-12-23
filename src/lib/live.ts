@@ -11,29 +11,81 @@ type Wire =
   | { kind: 'read'; from: string; ids: string[] }
   | { kind: 'react'; from: string; messageId: string; emoji: string | null };
 
+/** The free cloud relay (a Vercel function over a free Neon Postgres table), used by default. */
+export const CLOUD_RELAY =
+  typeof window !== 'undefined' && typeof window.location !== 'undefined' && /(^|\.)huddle-chat\.vercel\.app$/.test(window.location.hostname)
+    ? '/api/lobby'
+    : 'https://huddle-chat.vercel.app/api/lobby';
+
 /**
  * Real-time transport for the Live Lobby.
- * - With a server URL: WebSocket to the relay in /server (any device, anywhere).
- * - On web with no URL: BroadcastChannel, so two browser tabs chat live.
+ * - By default: the cloud relay, so phones and browsers anywhere chat live (polls every 2 seconds).
+ * - On web, also a BroadcastChannel, so tabs in one browser update instantly.
+ * - With your own server URL in Settings: WebSocket to the relay in /server.
  */
 export class LiveTransport {
   private ws?: WebSocket;
   private bc?: BroadcastChannel;
   private retry?: ReturnType<typeof setTimeout>;
   private closed = false;
-  public mode: 'server' | 'tabs' | 'off' = 'off';
+  public mode: 'server' | 'cloud' | 'tabs' | 'off' = 'off';
+  private cursor = -1;
+  private poller?: ReturnType<typeof setTimeout>;
+  private seen = new Set<string>();
+  private cloudOk = false;
+  private lastHere = 0;
 
   constructor(private emit: Emit, private me: Profile, private url: string, private onMode: (m: LiveTransport['mode']) => void) {}
 
   start() {
     this.closed = false;
-    if (this.url) this.openSocket();
-    else if (typeof BroadcastChannel !== 'undefined') {
+    if (this.url) { this.openSocket(); return; }
+    if (typeof BroadcastChannel !== 'undefined') {
       this.bc = new BroadcastChannel('huddle-live');
       this.bc.onmessage = (e) => this.handle(e.data as Wire);
       this.setMode('tabs');
-      this.post({ kind: 'hello', from: this.me });
-    } else this.setMode('off');
+    }
+    this.post({ kind: 'hello', from: this.me });
+    this.poll();
+  }
+
+  private relayUrl() {
+    const g = globalThis as { __HUDDLE_RELAY__?: string };
+    return g.__HUDDLE_RELAY__ ?? CLOUD_RELAY;
+  }
+
+  private cloudMode(ok: boolean) {
+    this.cloudOk = ok;
+    this.setMode(ok ? 'cloud' : this.bc ? 'tabs' : 'off');
+  }
+
+  private async poll() {
+    if (this.closed) return;
+    const hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+    if (!hidden) {
+      try {
+        const r = await fetch(`${this.relayUrl()}${this.cursor >= 0 ? `?after=${this.cursor}` : ''}`, { cache: 'no-store' });
+        if (!r.ok) throw new Error(String(r.status));
+        const j = (await r.json()) as { cursor: number; events: (Wire & { id: number })[] };
+        const first = this.cursor < 0;
+        this.cursor = j.cursor;
+        if (!this.cloudOk) this.cloudMode(true);
+        if (first) this.cloudPost({ kind: 'hello', from: this.me });
+        j.events.forEach((e) => this.handle(e));
+        // stay visible to newcomers
+        if (Date.now() - this.lastHere > 25000) { this.lastHere = Date.now(); this.cloudPost({ kind: 'here', from: this.me }); }
+      } catch {
+        if (this.cloudOk || this.mode === 'off') this.cloudMode(false);
+      }
+    }
+    if (!this.closed) this.poller = setTimeout(() => this.poll(), this.cloudOk ? 2000 : 6000);
+  }
+
+  private cloudPost(w: Wire) {
+    if (this.url) return;
+    fetch(this.relayUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(w) })
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); })
+      .catch(() => { /* the next poll shows whether the relay is up */ });
   }
 
   private setMode(m: LiveTransport['mode']) {
@@ -66,6 +118,7 @@ export class LiveTransport {
     this.closed = true;
     this.post({ kind: 'bye', from: this.me.id });
     if (this.retry) clearTimeout(this.retry);
+    if (this.poller) clearTimeout(this.poller);
     this.ws?.close();
     this.bc?.close();
   }
@@ -73,6 +126,7 @@ export class LiveTransport {
   private post(w: Wire) {
     if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(w));
     this.bc?.postMessage(w);
+    if (!this.url && w.kind !== 'hello') this.cloudPost(w.kind === 'msg' && w.message.imageUri ? { ...w, message: { ...w.message, imageUri: undefined, text: w.message.text || '📷 Photo' } } : w);
   }
 
   private handle(w: Wire) {
@@ -92,6 +146,8 @@ export class LiveTransport {
         return;
       case 'msg':
         if (w.from.id === this.me.id) return;
+        if (this.seen.has(w.message.id)) return; // the same message can arrive by tab and by relay
+        this.seen.add(w.message.id);
         this.emit({ type: 'presence', userId: w.from.id, online: true, name: w.from.name, gradient: w.from.gradient });
         this.emit({ type: 'message', message: { ...w.message, status: 'delivered' } });
         return;

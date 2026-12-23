@@ -50,7 +50,7 @@ function liveIdentity(p: Profile): Profile {
     tabTag = sessionStorage.getItem('huddle-tab') || String(10 + Math.floor(Math.random() * 90));
     sessionStorage.setItem('huddle-tab', tabTag);
   }
-  return { ...p, id: `${p.id}-t${tabTag}`, name: `${p.name} · tab ${tabTag}` };
+  return { ...p, id: `${p.id}-t${tabTag}` };
 }
 
 const defaultSettings: Settings = { notifications: true, readReceipts: true, liveServerUrl: '' };
