@@ -13,9 +13,9 @@ type Wire =
 
 /** The free cloud relay (a Vercel function over a free Neon Postgres table), used by default. */
 export const CLOUD_RELAY =
-  typeof window !== 'undefined' && typeof window.location !== 'undefined' && /(^|\.)huddle-chat\.vercel\.app$/.test(window.location.hostname)
+  typeof window !== 'undefined' && typeof window.location !== 'undefined' && /^huddle-chat(-[a-z0-9-]+)?\.vercel\.app$/.test(window.location.hostname)
     ? '/api/lobby'
-    : 'https://huddle-chat.vercel.app/api/lobby';
+    : 'https://huddle-chat-five.vercel.app/api/lobby';
 
 /**
  * Real-time transport for the Live Lobby.
