@@ -29,7 +29,7 @@
       "favicon": "./assets/favicon.png",
       "output": "single",
       "bundler": "metro",
-      "name": "Huddle · real-time chat concept",
+      "name": "Huddle \u00b7 real-time chat concept",
       "themeColor": "#0B0B14"
     },
     "plugins": [
@@ -38,11 +38,17 @@
       "expo-image",
       [
         "expo-splash-screen",
-        { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#0B0B14" }
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#0B0B14"
+        }
       ],
       [
         "expo-notifications",
-        { "color": "#7C5CFF" }
+        {
+          "color": "#7C5CFF"
+        }
       ],
       [
         "expo-image-picker",

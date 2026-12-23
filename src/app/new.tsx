@@ -57,9 +57,9 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 },
   cancel: { color: colors.accent2, fontSize: 16, width: 56 },
   title: { color: colors.text, fontSize: 17, fontWeight: '800' },
-  input: { backgroundColor: colors.surface, color: colors.text, marginHorizontal: 16, marginBottom: 8, borderRadius: 14, padding: 14, fontSize: 15 },
+  input: { backgroundColor: colors.surface, color: colors.text, marginHorizontal: 16, marginBottom: 8, borderRadius: 16, padding: 14, fontSize: 15 },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 10, gap: 14 },
   name: { color: colors.text, fontSize: 16, fontWeight: '600', flex: 1 },
-  cta: { borderRadius: 16, paddingVertical: 16, alignItems: 'center' },
+  cta: { borderRadius: 18, paddingVertical: 16, alignItems: 'center' },
   ctaText: { color: '#fff', fontWeight: '800', fontSize: 16 },
 });

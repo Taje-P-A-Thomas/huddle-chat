@@ -93,17 +93,17 @@ function Row({ icon, label, hint, children }: { icon: keyof typeof Ionicons.glyp
 
 const styles = StyleSheet.create({
   h1: { color: colors.text, fontSize: 32, fontWeight: '900', marginBottom: 18, letterSpacing: -0.5 },
-  profile: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, padding: 16, borderRadius: 22 },
+  profile: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, padding: 16, borderRadius: 25 },
   name: { color: colors.text, fontSize: 20, fontWeight: '800' },
   bio: { color: colors.textDim, fontSize: 14, marginTop: 4, padding: 0 },
   swatches: { flexDirection: 'row', gap: 10, marginTop: 12, justifyContent: 'center' },
-  swatch: { padding: 2, borderRadius: 20, borderWidth: 2, borderColor: 'transparent' },
+  swatch: { padding: 2, borderRadius: 23, borderWidth: 2, borderColor: 'transparent' },
   section: { color: colors.textMuted, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1, marginTop: 26, marginBottom: 10, marginLeft: 4 },
-  card: { backgroundColor: colors.surface, borderRadius: 20, padding: 16 },
+  card: { backgroundColor: colors.surface, borderRadius: 23, padding: 16 },
   sep: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: 14 },
   hint: { color: colors.textDim, fontSize: 13, lineHeight: 19 },
-  input: { backgroundColor: colors.surface2, color: colors.text, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12, fontSize: 15 },
-  btn: { backgroundColor: colors.surface2, borderRadius: 14, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
+  input: { backgroundColor: colors.surface2, color: colors.text, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12, fontSize: 15 },
+  btn: { backgroundColor: colors.surface2, borderRadius: 16, paddingVertical: 13, alignItems: 'center', marginTop: 12 },
   btnText: { color: colors.text, fontWeight: '700', fontSize: 15 },
   dot: { width: 9, height: 9, borderRadius: 5 },
 });

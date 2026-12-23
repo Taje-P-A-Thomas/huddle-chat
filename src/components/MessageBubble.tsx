@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', paddingHorizontal: 12 },
   rowMine: { justifyContent: 'flex-end' },
   rowTheirs: { justifyContent: 'flex-start' },
-  bubble: { borderRadius: 20, paddingHorizontal: 14, paddingTop: 9, paddingBottom: 7 },
+  bubble: { borderRadius: 23, paddingHorizontal: 14, paddingTop: 9, paddingBottom: 7 },
   imgBubble: { padding: 4, paddingBottom: 6 },
   theirs: { backgroundColor: colors.surface2 },
   text: { color: colors.text, fontSize: 16, lineHeight: 22 },
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 4, marginTop: 2, marginRight: 2 },
   time: { fontSize: 11, color: colors.textMuted },
   timeMine: { color: 'rgba(255,255,255,0.7)' },
-  image: { width: 230, height: 230, borderRadius: 16 },
-  reactions: { position: 'absolute', bottom: -14, flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 12, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: colors.border, gap: 2 },
+  image: { width: 230, height: 230, borderRadius: 18 },
+  reactions: { position: 'absolute', bottom: -14, flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 14, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: colors.border, gap: 2 },
   reaction: { fontSize: 13, color: colors.text },
 });

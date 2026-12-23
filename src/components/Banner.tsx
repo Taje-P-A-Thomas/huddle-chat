@@ -42,7 +42,7 @@ export function Banner() {
 
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 12, right: 12, zIndex: 100, alignItems: 'center' },
-  card: { flexDirection: 'row', alignItems: 'center', padding: 12, borderRadius: 20, backgroundColor: 'rgba(30,30,51,0.97)', borderWidth: 1, borderColor: colors.border, width: '100%', maxWidth: 520, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12 },
+  card: { flexDirection: 'row', alignItems: 'center', padding: 12, borderRadius: 23, backgroundColor: 'rgba(30,30,51,0.97)', borderWidth: 1, borderColor: colors.border, width: '100%', maxWidth: 520, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 12 },
   title: { color: colors.text, fontWeight: '700', fontSize: 15 },
   body: { color: colors.textDim, fontSize: 14, marginTop: 2 },
 });
