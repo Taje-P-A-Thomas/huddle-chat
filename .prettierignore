@@ -1,0 +1,16 @@
+node_modules/
+dist/
+web-build/
+.expo/
+android/
+ios/
+public/
+assets/
+package-lock.json
+*.min.js
+.claude/
+# Prose is left as written.
+*.md
+# Existing build workflows are kept exactly as they are.
+.github/workflows/android-apk.yml
+.github/workflows/expo-go.yml
