@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 import { uid } from './id';
-import { LiveTransport } from './live';
+import { isTestChatter, LiveTransport } from './live';
 import { notifyMessage, setupNotifications } from './notify';
 import { LIVE_CHAT_ID, ME, people as seedPeople, seedChats, seedMessages } from './seed';
 import { SimulatedNetwork } from './simulated';
@@ -94,7 +94,12 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           if (s.profile) setProfile(s.profile);
           if (s.settings) setSettings({ ...defaultSettings, ...s.settings });
           if (s.chats) setChats(s.chats.map((c: Chat) => ({ ...c, typing: [] })));
-          if (s.messages) setMessages(s.messages);
+          if (s.messages) {
+            // The lobby only keeps the last day, and never old test pings, so a returning visitor sees a tidy room.
+            const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+            const lobby = (s.messages[LIVE_CHAT_ID] || []).filter((m: Message) => m.createdAt > dayAgo && !isTestChatter(m.text));
+            setMessages({ ...s.messages, [LIVE_CHAT_ID]: lobby });
+          }
           if (s.people) setPeople((p) => ({ ...p, ...s.people }));
         }
       } catch { /* start fresh */ }

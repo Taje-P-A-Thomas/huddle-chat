@@ -146,6 +146,7 @@ export class LiveTransport {
         return;
       case 'msg':
         if (w.from.id === this.me.id) return;
+        if (isTestChatter(w.message.text)) return; // keep the public room free of "test" pings
         if (this.seen.has(w.message.id)) return; // the same message can arrive by tab and by relay
         this.seen.add(w.message.id);
         this.emit({ type: 'presence', userId: w.from.id, online: true, name: w.from.name, gradient: w.from.gradient });
@@ -176,4 +177,9 @@ export class LiveTransport {
   typing(typing: boolean) { this.post({ kind: 'typing', from: this.me.id, typing }); }
   read(ids: string[]) { if (ids.length) this.post({ kind: 'read', from: this.me.id, ids }); }
   react(messageId: string, emoji: string | null) { this.post({ kind: 'react', from: this.me.id, messageId, emoji }); }
+}
+
+/** Bare test pings ("test", "QA test message", "lobby test") are hidden from the public lobby. */
+export function isTestChatter(text?: string) {
+  return !!text && /^\s*(qa|dev|lobby)?\s*(lobby\s+)?test(ing)?(\s+(message|msg|lobby))?\s*\d*[.!]*\s*$/i.test(text);
 }

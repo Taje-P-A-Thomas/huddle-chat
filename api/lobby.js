@@ -3,6 +3,8 @@
 const { neon } = require('@neondatabase/serverless');
 
 const KINDS = new Set(['hello', 'here', 'bye', 'msg', 'typing', 'read', 'react', 'ping']);
+const TEST = /^\s*(qa|dev|lobby)?\s*(lobby\s+)?test(ing)?(\s+(message|msg|lobby))?\s*\d*[.!]*\s*$/i;
+const isTest = (b) => b && b.kind === 'msg' && TEST.test((b.message && b.message.text) || '');
 let sql;
 const db = () => (sql ||= neon(process.env.DATABASE_URL));
 
@@ -25,6 +27,8 @@ module.exports = async (req, res) => {
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
       const s = clean(body);
       if (!s) return res.status(400).json({ error: 'bad event' });
+      // bare "test" pings aren't stored, so the public lobby never shows them
+      if (isTest(body)) return res.status(200).json({ id: 0, skipped: true });
       const [row] = await db()`insert into lobby_events (body) values (${s}::jsonb) returning id`;
       if (Math.random() < 0.05) await db()`delete from lobby_events where at < now() - interval '2 hours'`;
       return res.status(200).json({ id: Number(row.id) });
@@ -39,10 +43,10 @@ module.exports = async (req, res) => {
       // a new client starts from now, plus the last hour's messages so the room isn't empty
       const [top] = await db()`select coalesce(max(id), 0) as id from lobby_events`;
       const recent = await db()`select id, body from lobby_events where at > now() - interval '1 hour' and body->>'kind' = 'msg' order by id desc limit 30`;
-      return res.status(200).json({ cursor: Number(top.id), events: recent.reverse().map((r) => ({ id: Number(r.id), ...r.body })) });
+      return res.status(200).json({ cursor: Number(top.id), events: recent.reverse().filter((r) => !isTest(r.body)).map((r) => ({ id: Number(r.id), ...r.body })) });
     }
     const rows = await db()`select id, body from lobby_events where id > ${after} order by id limit 100`;
-    return res.status(200).json({ cursor: rows.length ? Number(rows[rows.length - 1].id) : after, events: rows.map((r) => ({ id: Number(r.id), ...r.body })) });
+    return res.status(200).json({ cursor: rows.length ? Number(rows[rows.length - 1].id) : after, events: rows.filter((r) => !isTest(r.body)).map((r) => ({ id: Number(r.id), ...r.body })) });
   } catch (e) {
     return res.status(500).json({ error: 'relay error' });
   }
