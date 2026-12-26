@@ -6,9 +6,23 @@ export const LIVE_CHAT_ID = 'live-lobby';
 export const people: Person[] = [
   { id: 'maya', name: 'Maya Chen', gradient: 1, bio: 'Product designer · coffee snob', online: true },
   { id: 'jordan', name: 'Jordan Reid', gradient: 2, bio: 'Morning runs, late-night code', online: true },
-  { id: 'priya', name: 'Priya Nair', gradient: 4, bio: 'PM at a fintech startup', online: false, lastSeen: Date.now() - 1000 * 60 * 42 },
+  {
+    id: 'priya',
+    name: 'Priya Nair',
+    gradient: 4,
+    bio: 'PM at a fintech startup',
+    online: false,
+    lastSeen: Date.now() - 1000 * 60 * 42,
+  },
   { id: 'leo', name: 'Leo Martins', gradient: 3, bio: 'Bass player. Ask me about vinyl.', online: true },
-  { id: 'ava', name: 'Ava Brooks', gradient: 5, bio: 'Travelling · Lisbon this month', online: false, lastSeen: Date.now() - 1000 * 60 * 60 * 5 },
+  {
+    id: 'ava',
+    name: 'Ava Brooks',
+    gradient: 5,
+    bio: 'Travelling · Lisbon this month',
+    online: false,
+    lastSeen: Date.now() - 1000 * 60 * 60 * 5,
+  },
 ];
 
 const min = 60 * 1000;
@@ -16,15 +30,46 @@ const now = Date.now();
 
 export const seedChats: Chat[] = [
   { id: 'c-maya', title: 'Maya Chen', memberIds: ['maya'], gradient: 1, unread: 2, typing: [], pinned: true },
-  { id: 'c-crew', title: 'Weekend Crew', memberIds: ['maya', 'jordan', 'leo'], isGroup: true, gradient: 0, unread: 3, typing: [] },
-  { id: LIVE_CHAT_ID, title: 'Live Lobby', memberIds: [], isGroup: true, isLive: true, gradient: 5, unread: 0, typing: [] },
+  {
+    id: 'c-crew',
+    title: 'Weekend Crew',
+    memberIds: ['maya', 'jordan', 'leo'],
+    isGroup: true,
+    gradient: 0,
+    unread: 3,
+    typing: [],
+  },
+  {
+    id: LIVE_CHAT_ID,
+    title: 'Live Lobby',
+    memberIds: [],
+    isGroup: true,
+    isLive: true,
+    gradient: 5,
+    unread: 0,
+    typing: [],
+  },
   { id: 'c-jordan', title: 'Jordan Reid', memberIds: ['jordan'], gradient: 2, unread: 0, typing: [] },
   { id: 'c-priya', title: 'Priya Nair', memberIds: ['priya'], gradient: 4, unread: 0, typing: [] },
   { id: 'c-leo', title: 'Leo Martins', memberIds: ['leo'], gradient: 3, unread: 0, typing: [] },
 ];
 
-const m = (id: string, chatId: string, senderId: string, text: string, ago: number, status: Message['status'] = 'read', reactions?: Record<string, string>): Message => ({
-  id, chatId, senderId, text, createdAt: now - ago * min, status, reactions,
+const m = (
+  id: string,
+  chatId: string,
+  senderId: string,
+  text: string,
+  ago: number,
+  status: Message['status'] = 'read',
+  reactions?: Record<string, string>,
+): Message => ({
+  id,
+  chatId,
+  senderId,
+  text,
+  createdAt: now - ago * min,
+  status,
+  reactions,
 });
 
 export const seedMessages: Message[] = [

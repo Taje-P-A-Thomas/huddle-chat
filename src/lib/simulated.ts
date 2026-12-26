@@ -5,23 +5,49 @@ import type { Chat, Message, NetEvent } from './types';
 type Emit = (e: NetEvent) => void;
 
 const replies: { match: RegExp; say: string[] }[] = [
-  { match: /\b(hi|hey|hello|yo|sup)\b/i, say: ['Heyyy 👋', 'Hey you! What\'s up?', 'Hi! Good timing, I was about to text you'] },
-  { match: /\?$/, say: ['Hmm good question, let me think 🤔', 'Honestly? Yes.', 'I think so! Want me to check?', 'Not sure yet, will let you know soon'] },
-  { match: /(lunch|dinner|food|eat|coffee)/i, say: ['I could eat 😋 where?', 'Coffee sounds perfect, the usual spot?', 'Only if it\'s tacos'] },
+  {
+    match: /\b(hi|hey|hello|yo|sup)\b/i,
+    say: ['Heyyy 👋', "Hey you! What's up?", 'Hi! Good timing, I was about to text you'],
+  },
+  {
+    match: /\?$/,
+    say: [
+      'Hmm good question, let me think 🤔',
+      'Honestly? Yes.',
+      'I think so! Want me to check?',
+      'Not sure yet, will let you know soon',
+    ],
+  },
+  {
+    match: /(lunch|dinner|food|eat|coffee)/i,
+    say: ['I could eat 😋 where?', 'Coffee sounds perfect, the usual spot?', "Only if it's tacos"],
+  },
   { match: /(thanks|thank you|ty)\b/i, say: ['Anytime! 🙌', 'Of course ❤️', 'You owe me a coffee 😄'] },
-  { match: /(lol|haha|😂|🤣)/i, say: ['😂😂', 'Stop I\'m crying', 'LOL'] },
-  { match: /(tomorrow|tonight|weekend|saturday|sunday)/i, say: ['Works for me!', 'Let me check my calendar, I think I\'m free', 'Perfect, it\'s a plan 📅'] },
+  { match: /(lol|haha|😂|🤣)/i, say: ['😂😂', "Stop I'm crying", 'LOL'] },
+  {
+    match: /(tomorrow|tonight|weekend|saturday|sunday)/i,
+    say: ['Works for me!', "Let me check my calendar, I think I'm free", "Perfect, it's a plan 📅"],
+  },
   { match: /(photo|pic|image)/i, say: ['Send it!', 'Ooh show me'] },
 ];
-const generic = ['Love that', 'Haha true', 'Wait really?', 'Okay okay 👀', 'Agreed 100%', 'Ha, classic', 'Sounds good to me', 'Tell me more'];
-const photoReplies = ['Wow that looks amazing 😍', 'Where is this?!', 'Okay that\'s a great shot', 'Saving this 📸'];
+const generic = [
+  'Love that',
+  'Haha true',
+  'Wait really?',
+  'Okay okay 👀',
+  'Agreed 100%',
+  'Ha, classic',
+  'Sounds good to me',
+  'Tell me more',
+];
+const photoReplies = ['Wow that looks amazing 😍', 'Where is this?!', "Okay that's a great shot", 'Saving this 📸'];
 const unprompted: Record<string, string[]> = {
   maya: ['Quick q: dark mode or light mode for the dashboard?', 'Just sent you the updated Figma link'],
   jordan: ['Anyone up for a run at 6?', 'Did you watch the game last night?!'],
   leo: ['New track dropping Friday 🎸', 'You coming to the show?'],
 };
 
-const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
 function replyFor(text?: string, image?: boolean) {
   if (image) return pick(photoReplies);
@@ -38,7 +64,11 @@ function replyFor(text?: string, image?: boolean) {
 export class SimulatedNetwork {
   private timers: ReturnType<typeof setTimeout>[] = [];
   private ambient?: ReturnType<typeof setInterval>;
-  constructor(private emit: Emit, private getChat: (id: string) => Chat | undefined, private receiptsOn: () => boolean) {}
+  constructor(
+    private emit: Emit,
+    private getChat: (id: string) => Chat | undefined,
+    private receiptsOn: () => boolean,
+  ) {}
 
   start() {
     this.ambient = setInterval(() => this.ambientTick(), 45000);
@@ -66,9 +96,12 @@ export class SimulatedNetwork {
       return;
     }
     this.later(() => this.emit({ type: 'status', chatId: msg.chatId, messageId: msg.id, status: 'delivered' }), 700);
-    this.later(() => {
-      if (this.receiptsOn()) this.emit({ type: 'status', chatId: msg.chatId, messageId: msg.id, status: 'read' });
-    }, 1600 + Math.random() * 1200);
+    this.later(
+      () => {
+        if (this.receiptsOn()) this.emit({ type: 'status', chatId: msg.chatId, messageId: msg.id, status: 'read' });
+      },
+      1600 + Math.random() * 1200,
+    );
 
     const responder = pick(online)!;
     const text = replyFor(msg.text, !!msg.imageUri);
@@ -79,7 +112,14 @@ export class SimulatedNetwork {
       this.emit({ type: 'typing', chatId: msg.chatId, userId: responder.id, typing: false });
       this.emit({
         type: 'message',
-        message: { id: uid('m'), chatId: msg.chatId, senderId: responder.id, text, createdAt: Date.now(), status: 'delivered' },
+        message: {
+          id: uid('m'),
+          chatId: msg.chatId,
+          senderId: responder.id,
+          text,
+          createdAt: Date.now(),
+          status: 'delivered',
+        },
       });
       // in groups, sometimes a second person chimes in
       if (chat.isGroup && online.length > 1 && Math.random() < 0.5) {
@@ -87,11 +127,28 @@ export class SimulatedNetwork {
         this.later(() => this.emit({ type: 'typing', chatId: msg.chatId, userId: other.id, typing: true }), 900);
         this.later(() => {
           this.emit({ type: 'typing', chatId: msg.chatId, userId: other.id, typing: false });
-          this.emit({ type: 'message', message: { id: uid('m'), chatId: msg.chatId, senderId: other.id, text: pick(generic), createdAt: Date.now(), status: 'delivered' } });
+          this.emit({
+            type: 'message',
+            message: {
+              id: uid('m'),
+              chatId: msg.chatId,
+              senderId: other.id,
+              text: pick(generic),
+              createdAt: Date.now(),
+              status: 'delivered',
+            },
+          });
         }, 2600);
       }
       // occasionally react to your message
-      if (Math.random() < 0.3) this.emit({ type: 'reaction', chatId: msg.chatId, messageId: msg.id, userId: responder.id, emoji: pick(['❤️', '😂', '👍', '🔥']) });
+      if (Math.random() < 0.3)
+        this.emit({
+          type: 'reaction',
+          chatId: msg.chatId,
+          messageId: msg.id,
+          userId: responder.id,
+          emoji: pick(['❤️', '😂', '👍', '🔥']),
+        });
     }, typeStart + typeFor);
   }
 
@@ -108,7 +165,10 @@ export class SimulatedNetwork {
     this.emit({ type: 'typing', chatId, userId: who, typing: true });
     this.later(() => {
       this.emit({ type: 'typing', chatId, userId: who, typing: false });
-      this.emit({ type: 'message', message: { id: uid('m'), chatId, senderId: who, text, createdAt: Date.now(), status: 'delivered' } });
+      this.emit({
+        type: 'message',
+        message: { id: uid('m'), chatId, senderId: who, text, createdAt: Date.now(), status: 'delivered' },
+      });
     }, 2500);
   }
 }

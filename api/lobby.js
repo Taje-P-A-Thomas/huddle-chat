@@ -34,7 +34,8 @@ module.exports = async (req, res) => {
       return res.status(200).json({ id: Number(row.id) });
     }
     if (req.query.selftest) {
-      const [row] = await db()`insert into lobby_events (body) values (${JSON.stringify({ kind: 'ping' })}::jsonb) returning id`;
+      const [row] =
+        await db()`insert into lobby_events (body) values (${JSON.stringify({ kind: 'ping' })}::jsonb) returning id`;
       const back = await db()`select id from lobby_events where id = ${row.id}`;
       return res.status(200).json({ ok: back.length === 1 });
     }
@@ -42,11 +43,21 @@ module.exports = async (req, res) => {
     if (!Number.isFinite(after) || after < 0) {
       // a new client starts from now, plus the last hour's messages so the room isn't empty
       const [top] = await db()`select coalesce(max(id), 0) as id from lobby_events`;
-      const recent = await db()`select id, body from lobby_events where at > now() - interval '1 hour' and body->>'kind' = 'msg' order by id desc limit 30`;
-      return res.status(200).json({ cursor: Number(top.id), events: recent.reverse().filter((r) => !isTest(r.body)).map((r) => ({ id: Number(r.id), ...r.body })) });
+      const recent =
+        await db()`select id, body from lobby_events where at > now() - interval '1 hour' and body->>'kind' = 'msg' order by id desc limit 30`;
+      return res.status(200).json({
+        cursor: Number(top.id),
+        events: recent
+          .reverse()
+          .filter((r) => !isTest(r.body))
+          .map((r) => ({ id: Number(r.id), ...r.body })),
+      });
     }
     const rows = await db()`select id, body from lobby_events where id > ${after} order by id limit 100`;
-    return res.status(200).json({ cursor: rows.length ? Number(rows[rows.length - 1].id) : after, events: rows.filter((r) => !isTest(r.body)).map((r) => ({ id: Number(r.id), ...r.body })) });
+    return res.status(200).json({
+      cursor: rows.length ? Number(rows[rows.length - 1].id) : after,
+      events: rows.filter((r) => !isTest(r.body)).map((r) => ({ id: Number(r.id), ...r.body })),
+    });
   } catch (e) {
     return res.status(500).json({ error: 'relay error' });
   }

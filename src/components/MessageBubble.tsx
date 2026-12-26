@@ -20,7 +20,17 @@ type Props = {
   onOpenImage: (uri: string) => void;
 };
 
-export const MessageBubble = memo(function MessageBubble({ msg, mine, sender, showName, showAvatar, first, last, onLongPress, onOpenImage }: Props) {
+export const MessageBubble = memo(function MessageBubble({
+  msg,
+  mine,
+  sender,
+  showName,
+  showAvatar,
+  first,
+  last,
+  onLongPress,
+  onOpenImage,
+}: Props) {
   const reactions = Object.values(msg.reactions || {});
   const grouped = reactions.reduce<Record<string, number>>((a, e) => ((a[e] = (a[e] || 0) + 1), a), {});
   const shape = mine
@@ -47,7 +57,13 @@ export const MessageBubble = memo(function MessageBubble({ msg, mine, sender, sh
   );
 
   return (
-    <View style={[styles.row, mine ? styles.rowMine : styles.rowTheirs, { marginTop: first ? 8 : 2, marginBottom: reactions.length ? 14 : 0 }]}>
+    <View
+      style={[
+        styles.row,
+        mine ? styles.rowMine : styles.rowTheirs,
+        { marginTop: first ? 8 : 2, marginBottom: reactions.length ? 14 : 0 },
+      ]}
+    >
       {!mine && (
         <View style={{ width: 34, marginRight: 6, justifyContent: 'flex-end' }}>
           {showAvatar && sender ? <Avatar name={sender.name} gradient={sender.gradient} size={30} /> : null}
@@ -59,7 +75,12 @@ export const MessageBubble = memo(function MessageBubble({ msg, mine, sender, sh
         )}
         <Pressable onLongPress={() => onLongPress(msg)} delayLongPress={250}>
           {mine ? (
-            <LinearGradient colors={['#7C5CFF', '#5B3FE0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.bubble, shape, msg.imageUri && styles.imgBubble]}>
+            <LinearGradient
+              colors={['#7C5CFF', '#5B3FE0']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.bubble, shape, msg.imageUri && styles.imgBubble]}
+            >
               {content}
             </LinearGradient>
           ) : (
@@ -69,7 +90,10 @@ export const MessageBubble = memo(function MessageBubble({ msg, mine, sender, sh
         {reactions.length > 0 && (
           <View style={[styles.reactions, mine ? { right: 8 } : { left: 8 }]}>
             {Object.entries(grouped).map(([e, n]) => (
-              <Text key={e} style={styles.reaction}>{e}{n > 1 ? ` ${n}` : ''}</Text>
+              <Text key={e} style={styles.reaction}>
+                {e}
+                {n > 1 ? ` ${n}` : ''}
+              </Text>
             ))}
           </View>
         )}
@@ -91,6 +115,17 @@ const styles = StyleSheet.create({
   time: { fontSize: 11, color: colors.textMuted },
   timeMine: { color: 'rgba(255,255,255,0.7)' },
   image: { width: 230, height: 230, borderRadius: 18 },
-  reactions: { position: 'absolute', bottom: -14, flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 14, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: colors.border, gap: 2 },
+  reactions: {
+    position: 'absolute',
+    bottom: -14,
+    flexDirection: 'row',
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 2,
+  },
   reaction: { fontSize: 13, color: colors.text },
 });

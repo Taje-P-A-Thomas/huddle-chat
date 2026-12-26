@@ -10,7 +10,11 @@ const who = new Map(); // socket -> user id
 wss.on('connection', (socket) => {
   socket.on('message', (raw) => {
     let frame;
-    try { frame = JSON.parse(raw.toString()); } catch { return; }
+    try {
+      frame = JSON.parse(raw.toString());
+    } catch {
+      return;
+    }
     if (frame && frame.kind === 'hello' && frame.from) who.set(socket, frame.from.id);
     for (const client of wss.clients) {
       if (client !== socket && client.readyState === 1) client.send(JSON.stringify(frame));

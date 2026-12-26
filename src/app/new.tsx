@@ -23,12 +23,21 @@ export default function NewChat() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()}><Text style={styles.cancel}>Cancel</Text></Pressable>
+        <Pressable onPress={() => router.back()}>
+          <Text style={styles.cancel}>Cancel</Text>
+        </Pressable>
         <Text style={styles.title}>{picked.length > 1 ? 'New group' : 'New chat'}</Text>
         <View style={{ width: 56 }} />
       </View>
       {picked.length > 1 && (
-        <TextInput accessibilityLabel="Group name (optional)" value={title} onChangeText={setTitle} placeholder="Group name (optional)" placeholderTextColor={colors.textMuted} style={styles.input} />
+        <TextInput
+          accessibilityLabel="Group name (optional)"
+          value={title}
+          onChangeText={setTitle}
+          placeholder="Group name (optional)"
+          placeholderTextColor={colors.textMuted}
+          style={styles.input}
+        />
       )}
       <FlatList
         data={seedPeople}
@@ -39,7 +48,11 @@ export default function NewChat() {
             <Pressable style={styles.row} onPress={() => toggle(item.id)}>
               <Avatar name={item.name} gradient={item.gradient} size={46} />
               <Text style={styles.name}>{item.name}</Text>
-              <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={on ? colors.accent : colors.textMuted} />
+              <Ionicons
+                name={on ? 'checkmark-circle' : 'ellipse-outline'}
+                size={26}
+                color={on ? colors.accent : colors.textMuted}
+              />
             </Pressable>
           );
         }}
@@ -57,7 +70,15 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 },
   cancel: { color: colors.accent2, fontSize: 16, width: 56 },
   title: { color: colors.text, fontSize: 17, fontWeight: '800' },
-  input: { backgroundColor: colors.surface, color: colors.text, marginHorizontal: 16, marginBottom: 8, borderRadius: 16, padding: 14, fontSize: 15 },
+  input: {
+    backgroundColor: colors.surface,
+    color: colors.text,
+    marginHorizontal: 16,
+    marginBottom: 8,
+    borderRadius: 16,
+    padding: 14,
+    fontSize: 15,
+  },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 10, gap: 14 },
   name: { color: colors.text, fontSize: 16, fontWeight: '600', flex: 1 },
   cta: { borderRadius: 18, paddingVertical: 16, alignItems: 'center' },

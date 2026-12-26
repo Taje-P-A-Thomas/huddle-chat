@@ -13,7 +13,9 @@ type Wire =
 
 /** The free cloud relay (a Vercel function over a free Neon Postgres table), used by default. */
 export const CLOUD_RELAY =
-  typeof window !== 'undefined' && typeof window.location !== 'undefined' && /^huddle-chat(-[a-z0-9-]+)?\.vercel\.app$/.test(window.location.hostname)
+  typeof window !== 'undefined' &&
+  typeof window.location !== 'undefined' &&
+  /^huddle-chat(-[a-z0-9-]+)?\.vercel\.app$/.test(window.location.hostname)
     ? '/api/lobby'
     : 'https://huddle-chat-five.vercel.app/api/lobby';
 
@@ -35,11 +37,19 @@ export class LiveTransport {
   private cloudOk = false;
   private lastHere = 0;
 
-  constructor(private emit: Emit, private me: Profile, private url: string, private onMode: (m: LiveTransport['mode']) => void) {}
+  constructor(
+    private emit: Emit,
+    private me: Profile,
+    private url: string,
+    private onMode: (m: LiveTransport['mode']) => void,
+  ) {}
 
   start() {
     this.closed = false;
-    if (this.url) { this.openSocket(); return; }
+    if (this.url) {
+      this.openSocket();
+      return;
+    }
     if (typeof BroadcastChannel !== 'undefined') {
       this.bc = new BroadcastChannel('huddle-live');
       this.bc.onmessage = (e) => this.handle(e.data as Wire);
@@ -64,7 +74,9 @@ export class LiveTransport {
     const hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
     if (!hidden) {
       try {
-        const r = await fetch(`${this.relayUrl()}${this.cursor >= 0 ? `?after=${this.cursor}` : ''}`, { cache: 'no-store' });
+        const r = await fetch(`${this.relayUrl()}${this.cursor >= 0 ? `?after=${this.cursor}` : ''}`, {
+          cache: 'no-store',
+        });
         if (!r.ok) throw new Error(String(r.status));
         const j = (await r.json()) as { cursor: number; events: (Wire & { id: number })[] };
         const first = this.cursor < 0;
@@ -73,7 +85,10 @@ export class LiveTransport {
         if (first) this.cloudPost({ kind: 'hello', from: this.me });
         j.events.forEach((e) => this.handle(e));
         // stay visible to newcomers
-        if (Date.now() - this.lastHere > 25000) { this.lastHere = Date.now(); this.cloudPost({ kind: 'here', from: this.me }); }
+        if (Date.now() - this.lastHere > 25000) {
+          this.lastHere = Date.now();
+          this.cloudPost({ kind: 'here', from: this.me });
+        }
       } catch {
         if (this.cloudOk || this.mode === 'off') this.cloudMode(false);
       }
@@ -84,8 +99,12 @@ export class LiveTransport {
   private cloudPost(w: Wire) {
     if (this.url) return;
     fetch(this.relayUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(w) })
-      .then((r) => { if (!r.ok) throw new Error(String(r.status)); })
-      .catch(() => { /* the next poll shows whether the relay is up */ });
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+      })
+      .catch(() => {
+        /* the next poll shows whether the relay is up */
+      });
   }
 
   private setMode(m: LiveTransport['mode']) {
@@ -102,7 +121,11 @@ export class LiveTransport {
         this.post({ kind: 'hello', from: this.me });
       };
       ws.onmessage = (e) => {
-        try { this.handle(JSON.parse(String(e.data))); } catch { /* ignore bad frames */ }
+        try {
+          this.handle(JSON.parse(String(e.data)));
+        } catch {
+          /* ignore bad frames */
+        }
       };
       ws.onclose = () => {
         this.setMode('off');
@@ -126,7 +149,12 @@ export class LiveTransport {
   private post(w: Wire) {
     if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(w));
     this.bc?.postMessage(w);
-    if (!this.url && w.kind !== 'hello') this.cloudPost(w.kind === 'msg' && w.message.imageUri ? { ...w, message: { ...w.message, imageUri: undefined, text: w.message.text || '📷 Photo' } } : w);
+    if (!this.url && w.kind !== 'hello')
+      this.cloudPost(
+        w.kind === 'msg' && w.message.imageUri
+          ? { ...w, message: { ...w.message, imageUri: undefined, text: w.message.text || '📷 Photo' } }
+          : w,
+      );
   }
 
   private handle(w: Wire) {
@@ -171,12 +199,21 @@ export class LiveTransport {
     this.post({ kind: 'msg', message, from: this.me });
     if (this.mode !== 'off') {
       setTimeout(() => this.emit({ type: 'status', chatId: LIVE_CHAT_ID, messageId: message.id, status: 'sent' }), 60);
-      setTimeout(() => this.emit({ type: 'status', chatId: LIVE_CHAT_ID, messageId: message.id, status: 'delivered' }), 200);
+      setTimeout(
+        () => this.emit({ type: 'status', chatId: LIVE_CHAT_ID, messageId: message.id, status: 'delivered' }),
+        200,
+      );
     }
   }
-  typing(typing: boolean) { this.post({ kind: 'typing', from: this.me.id, typing }); }
-  read(ids: string[]) { if (ids.length) this.post({ kind: 'read', from: this.me.id, ids }); }
-  react(messageId: string, emoji: string | null) { this.post({ kind: 'react', from: this.me.id, messageId, emoji }); }
+  typing(typing: boolean) {
+    this.post({ kind: 'typing', from: this.me.id, typing });
+  }
+  read(ids: string[]) {
+    if (ids.length) this.post({ kind: 'read', from: this.me.id, ids });
+  }
+  react(messageId: string, emoji: string | null) {
+    this.post({ kind: 'react', from: this.me.id, messageId, emoji });
+  }
 }
 
 /** Bare test pings ("test", "QA test message", "lobby test") are hidden from the public lobby. */

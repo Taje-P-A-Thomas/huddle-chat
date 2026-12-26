@@ -68,7 +68,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [chats, setChats] = useState<Chat[]>(seedChats);
   const [messages, setMessages] = useState<Record<string, Message[]>>(() => groupMessages(seedMessages));
-  const [people, setPeople] = useState<Record<string, Person>>(() => Object.fromEntries(seedPeople.map((p) => [p.id, p])));
+  const [people, setPeople] = useState<Record<string, Person>>(() =>
+    Object.fromEntries(seedPeople.map((p) => [p.id, p])),
+  );
   const [liveMode, setLiveMode] = useState<LiveTransport['mode']>('off');
   const [banner, setBanner] = useState<Banner>(null);
 
@@ -97,12 +99,16 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           if (s.messages) {
             // The lobby only keeps the last day, and never old test pings, so a returning visitor sees a tidy room.
             const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
-            const lobby = (s.messages[LIVE_CHAT_ID] || []).filter((m: Message) => m.createdAt > dayAgo && !isTestChatter(m.text));
+            const lobby = (s.messages[LIVE_CHAT_ID] || []).filter(
+              (m: Message) => m.createdAt > dayAgo && !isTestChatter(m.text),
+            );
             setMessages({ ...s.messages, [LIVE_CHAT_ID]: lobby });
           }
           if (s.people) setPeople((p) => ({ ...p, ...s.people }));
         }
-      } catch { /* start fresh */ }
+      } catch {
+        /* start fresh */
+      }
       setHydrated(true);
     })();
   }, []);
@@ -129,82 +135,115 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     bannerTimer.current = setTimeout(() => setBanner(null), 3800);
   }, []);
 
-  const handle = useCallback((e: NetEvent) => {
-    switch (e.type) {
-      case 'message': {
-        const msg = e.message;
-        const viewing = active.current === msg.chatId && appState.current === 'active';
-        setMessages((all) => {
-          const list = all[msg.chatId] || [];
-          if (list.some((x) => x.id === msg.id)) return all;
-          return { ...all, [msg.chatId]: [...list, viewing ? { ...msg, status: 'read' } : msg] };
-        });
-        setChats((cs) => cs.map((c) => (c.id === msg.chatId ? { ...c, unread: viewing ? 0 : c.unread + 1, typing: c.typing.filter((t) => t !== msg.senderId) } : c)));
-        if (viewing && msg.chatId === LIVE_CHAT_ID && settingsRef.current.readReceipts) live.current?.read([msg.id]);
-        const chat = chatsRef.current.find((c) => c.id === msg.chatId);
-        if (!viewing && chat && !chat.muted && settingsRef.current.notifications) {
-          const sender = peopleRef.current[msg.senderId]?.name || 'Someone';
-          const title = chat.isGroup ? `${sender} · ${chat.title}` : sender;
-          const body = msg.imageUri ? '📷 Photo' : msg.text || '';
-          if (appState.current === 'active') showBanner({ chatId: chat.id, title, body, gradient: peopleRef.current[msg.senderId]?.gradient ?? chat.gradient });
-          else notifyMessage(title, body, chat.id);
+  const handle = useCallback(
+    (e: NetEvent) => {
+      switch (e.type) {
+        case 'message': {
+          const msg = e.message;
+          const viewing = active.current === msg.chatId && appState.current === 'active';
+          setMessages((all) => {
+            const list = all[msg.chatId] || [];
+            if (list.some((x) => x.id === msg.id)) return all;
+            return { ...all, [msg.chatId]: [...list, viewing ? { ...msg, status: 'read' } : msg] };
+          });
+          setChats((cs) =>
+            cs.map((c) =>
+              c.id === msg.chatId
+                ? { ...c, unread: viewing ? 0 : c.unread + 1, typing: c.typing.filter((t) => t !== msg.senderId) }
+                : c,
+            ),
+          );
+          if (viewing && msg.chatId === LIVE_CHAT_ID && settingsRef.current.readReceipts) live.current?.read([msg.id]);
+          const chat = chatsRef.current.find((c) => c.id === msg.chatId);
+          if (!viewing && chat && !chat.muted && settingsRef.current.notifications) {
+            const sender = peopleRef.current[msg.senderId]?.name || 'Someone';
+            const title = chat.isGroup ? `${sender} · ${chat.title}` : sender;
+            const body = msg.imageUri ? '📷 Photo' : msg.text || '';
+            if (appState.current === 'active')
+              showBanner({
+                chatId: chat.id,
+                title,
+                body,
+                gradient: peopleRef.current[msg.senderId]?.gradient ?? chat.gradient,
+              });
+            else notifyMessage(title, body, chat.id);
+          }
+          return;
         }
-        return;
-      }
-      case 'status':
-        setMessages((all) => {
-          const list = all[e.chatId];
-          if (!list) return all;
-          return { ...all, [e.chatId]: list.map((x) => (x.id === e.messageId && rank[e.status] > rank[x.status] ? { ...x, status: e.status } : x)) };
-        });
-        return;
-      case 'typing':
-        setChats((cs) => cs.map((c) => {
-          if (c.id !== e.chatId) return c;
-          const has = c.typing.includes(e.userId);
-          if (e.typing === has) return c;
-          return { ...c, typing: e.typing ? [...c.typing, e.userId] : c.typing.filter((t) => t !== e.userId) };
-        }));
-        return;
-      case 'presence':
-        setPeople((ps) => {
-          const prev = ps[e.userId];
-          const next: Person = {
-            id: e.userId,
-            name: e.name || prev?.name || 'Guest',
-            gradient: e.gradient ?? prev?.gradient ?? 0,
-            bio: prev?.bio,
-            online: e.online,
-            lastSeen: e.online ? undefined : Date.now(),
-          };
-          return { ...ps, [e.userId]: next };
-        });
-        if (e.userId !== ME && chatsRef.current.find((c) => c.id === LIVE_CHAT_ID && !c.memberIds.includes(e.userId)) && !seedPeople.some((p) => p.id === e.userId)) {
-          setChats((cs) => cs.map((c) => (c.id === LIVE_CHAT_ID ? { ...c, memberIds: [...c.memberIds, e.userId] } : c)));
-        }
-        return;
-      case 'reaction':
-        setMessages((all) => {
-          const list = all[e.chatId];
-          if (!list) return all;
-          return {
-            ...all,
-            [e.chatId]: list.map((x) => {
-              if (x.id !== e.messageId) return x;
-              const r = { ...(x.reactions || {}) };
-              if (e.emoji) r[e.userId] = e.emoji; else delete r[e.userId];
-              return { ...x, reactions: r };
+        case 'status':
+          setMessages((all) => {
+            const list = all[e.chatId];
+            if (!list) return all;
+            return {
+              ...all,
+              [e.chatId]: list.map((x) =>
+                x.id === e.messageId && rank[e.status] > rank[x.status] ? { ...x, status: e.status } : x,
+              ),
+            };
+          });
+          return;
+        case 'typing':
+          setChats((cs) =>
+            cs.map((c) => {
+              if (c.id !== e.chatId) return c;
+              const has = c.typing.includes(e.userId);
+              if (e.typing === has) return c;
+              return { ...c, typing: e.typing ? [...c.typing, e.userId] : c.typing.filter((t) => t !== e.userId) };
             }),
-          };
-        });
-    }
-  }, [showBanner]);
+          );
+          return;
+        case 'presence':
+          setPeople((ps) => {
+            const prev = ps[e.userId];
+            const next: Person = {
+              id: e.userId,
+              name: e.name || prev?.name || 'Guest',
+              gradient: e.gradient ?? prev?.gradient ?? 0,
+              bio: prev?.bio,
+              online: e.online,
+              lastSeen: e.online ? undefined : Date.now(),
+            };
+            return { ...ps, [e.userId]: next };
+          });
+          if (
+            e.userId !== ME &&
+            chatsRef.current.find((c) => c.id === LIVE_CHAT_ID && !c.memberIds.includes(e.userId)) &&
+            !seedPeople.some((p) => p.id === e.userId)
+          ) {
+            setChats((cs) =>
+              cs.map((c) => (c.id === LIVE_CHAT_ID ? { ...c, memberIds: [...c.memberIds, e.userId] } : c)),
+            );
+          }
+          return;
+        case 'reaction':
+          setMessages((all) => {
+            const list = all[e.chatId];
+            if (!list) return all;
+            return {
+              ...all,
+              [e.chatId]: list.map((x) => {
+                if (x.id !== e.messageId) return x;
+                const r = { ...(x.reactions || {}) };
+                if (e.emoji) r[e.userId] = e.emoji;
+                else delete r[e.userId];
+                return { ...x, reactions: r };
+              }),
+            };
+          });
+      }
+    },
+    [showBanner],
+  );
 
   // ---- transports ----------------------------------------------------------
   useEffect(() => {
     if (!hydrated || !profile) return;
     setupNotifications();
-    const s = new SimulatedNetwork(handle, (id) => chatsRef.current.find((c) => c.id === id), () => settingsRef.current.readReceipts);
+    const s = new SimulatedNetwork(
+      handle,
+      (id) => chatsRef.current.find((c) => c.id === id),
+      () => settingsRef.current.readReceipts,
+    );
     s.start();
     sim.current = s;
     return () => s.stop();
@@ -233,15 +272,30 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const send: Store['send'] = useCallback((chatId, input) => {
-    const msg: Message = { id: uid('m'), chatId, senderId: ME, text: input.text?.trim() || undefined, imageUri: input.imageUri, createdAt: Date.now(), status: 'sending' };
-    if (!msg.text && !msg.imageUri) return;
-    setMessages((all) => ({ ...all, [chatId]: [...(all[chatId] || []), msg] }));
-    if (chatId === LIVE_CHAT_ID) {
-      // over the wire we need the bytes, not a device-local file path
-      live.current?.send({ ...msg, senderId: profile ? liveIdentity(profile).id : ME, imageUri: input.imageData || undefined });
-    } else sim.current?.send(msg);
-  }, [profile?.id]);
+  const send: Store['send'] = useCallback(
+    (chatId, input) => {
+      const msg: Message = {
+        id: uid('m'),
+        chatId,
+        senderId: ME,
+        text: input.text?.trim() || undefined,
+        imageUri: input.imageUri,
+        createdAt: Date.now(),
+        status: 'sending',
+      };
+      if (!msg.text && !msg.imageUri) return;
+      setMessages((all) => ({ ...all, [chatId]: [...(all[chatId] || []), msg] }));
+      if (chatId === LIVE_CHAT_ID) {
+        // over the wire we need the bytes, not a device-local file path
+        live.current?.send({
+          ...msg,
+          senderId: profile ? liveIdentity(profile).id : ME,
+          imageUri: input.imageData || undefined,
+        });
+      } else sim.current?.send(msg);
+    },
+    [profile?.id],
+  );
 
   const setTyping = useCallback((chatId: string, typing: boolean) => {
     if (chatId === LIVE_CHAT_ID) live.current?.typing(typing);
@@ -254,7 +308,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       [chatId]: (all[chatId] || []).map((x) => {
         if (x.id !== messageId) return x;
         const r = { ...(x.reactions || {}) };
-        if (r[ME] === emoji) { delete r[ME]; next = null; } else r[ME] = emoji;
+        if (r[ME] === emoji) {
+          delete r[ME];
+          next = null;
+        } else r[ME] = emoji;
         return { ...x, reactions: r };
       }),
     }));
@@ -265,22 +322,39 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setMessages((all) => ({ ...all, [chatId]: (all[chatId] || []).filter((x) => x.id !== messageId) }));
   }, []);
 
-  const togglePin = useCallback((id: string) => setChats((cs) => cs.map((c) => (c.id === id ? { ...c, pinned: !c.pinned } : c))), []);
-  const toggleMute = useCallback((id: string) => setChats((cs) => cs.map((c) => (c.id === id ? { ...c, muted: !c.muted } : c))), []);
+  const togglePin = useCallback(
+    (id: string) => setChats((cs) => cs.map((c) => (c.id === id ? { ...c, pinned: !c.pinned } : c))),
+    [],
+  );
+  const toggleMute = useCallback(
+    (id: string) => setChats((cs) => cs.map((c) => (c.id === id ? { ...c, muted: !c.muted } : c))),
+    [],
+  );
 
   const startChat = useCallback((personIds: string[], title?: string) => {
     if (personIds.length === 1) {
       const existing = chatsRef.current.find((c) => !c.isGroup && c.memberIds[0] === personIds[0]);
       if (existing) return existing.id;
       const p = peopleRef.current[personIds[0]];
-      const chat: Chat = { id: `c-${personIds[0]}`, title: p?.name || 'Chat', memberIds: personIds, gradient: p?.gradient ?? 0, unread: 0, typing: [] };
+      const chat: Chat = {
+        id: `c-${personIds[0]}`,
+        title: p?.name || 'Chat',
+        memberIds: personIds,
+        gradient: p?.gradient ?? 0,
+        unread: 0,
+        typing: [],
+      };
       setChats((cs) => [chat, ...cs]);
       return chat.id;
     }
     const chat: Chat = {
       id: uid('g'),
       title: title?.trim() || personIds.map((id) => peopleRef.current[id]?.name.split(' ')[0]).join(', '),
-      memberIds: personIds, isGroup: true, gradient: Math.floor(Math.random() * 6), unread: 0, typing: [],
+      memberIds: personIds,
+      isGroup: true,
+      gradient: Math.floor(Math.random() * 6),
+      unread: 0,
+      typing: [],
     };
     setChats((cs) => [chat, ...cs]);
     return chat.id;
@@ -301,11 +375,53 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setPeople(Object.fromEntries(seedPeople.map((p) => [p.id, p])));
   }, []);
 
-  const value = useMemo<Store>(() => ({
-    hydrated, profile, settings, chats, messages, people, liveMode, banner,
-    dismissBanner: () => setBanner(null),
-    setActiveChat, createProfile, updateProfile, updateSettings, send, setTyping, react, deleteMessage, togglePin, toggleMute, startChat, reset,
-  }), [hydrated, profile, settings, chats, messages, people, liveMode, banner, setActiveChat, createProfile, updateProfile, updateSettings, send, setTyping, react, deleteMessage, togglePin, toggleMute, startChat, reset]);
+  const value = useMemo<Store>(
+    () => ({
+      hydrated,
+      profile,
+      settings,
+      chats,
+      messages,
+      people,
+      liveMode,
+      banner,
+      dismissBanner: () => setBanner(null),
+      setActiveChat,
+      createProfile,
+      updateProfile,
+      updateSettings,
+      send,
+      setTyping,
+      react,
+      deleteMessage,
+      togglePin,
+      toggleMute,
+      startChat,
+      reset,
+    }),
+    [
+      hydrated,
+      profile,
+      settings,
+      chats,
+      messages,
+      people,
+      liveMode,
+      banner,
+      setActiveChat,
+      createProfile,
+      updateProfile,
+      updateSettings,
+      send,
+      setTyping,
+      react,
+      deleteMessage,
+      togglePin,
+      toggleMute,
+      startChat,
+      reset,
+    ],
+  );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
